@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8f8">
+  <title>AutoPoost — Publication YouTube</title>
+  <link rel="icon" type="image/png" href="/icon.png">
+  <link rel="stylesheet" href="/assets/inter/index.css">
+  <link rel="stylesheet" href="/assets/manrope/index.css">
+  <link rel="stylesheet" href="/assets/icons/style.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="loading" id="loading" role="status">Chargement d’AutoPoost…</div>
+  <div class="login" id="login" hidden>
+    <form class="card login-card" id="login-form">
+      <span class="brand"><span class="brand-mark"><i class="ph ph-paper-plane-tilt" aria-hidden="true"></i></span>AutoPoost<span class="brand-period">.</span></span>
+      <h1>Votre espace de publication</h1>
+      <label for="password">Mot de passe</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button class="button primary" type="submit">Se connecter <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+      <p class="error" id="login-error" role="alert" hidden></p>
+    </form>
+  </div>
+  <div class="shell" id="shell" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="#publish" aria-label="AutoPoost, nouvelle publication"><span class="brand-mark"><i class="ph ph-paper-plane-tilt" aria-hidden="true"></i></span>AutoPoost<span class="brand-period">.</span></a>
+      <div class="sidebar-block">
+        <p class="nav-label">ESPACE DE TRAVAIL</p>
+        <nav aria-label="Espace de travail">
+          <a class="nav-link" href="#publish" data-page="publish"><i class="ph ph-pencil-simple-line" aria-hidden="true"></i><span>Nouvelle publication</span></a>
+          <a class="nav-link" href="#channels" data-page="channels"><i class="ph ph-youtube-logo" aria-hidden="true"></i><span>Chaînes YouTube</span><span class="nav-count" id="nav-count" hidden></span></a>
+          <a class="nav-link" href="#history" data-page="history"><i class="ph ph-clock-counter-clockwise" aria-hidden="true"></i><span>Historique</span></a>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="platform-badge" aria-label="Plateforme YouTube">
+          <span class="platform-icon"><i class="ph ph-youtube-logo" aria-hidden="true"></i></span>
+          <span><strong>YouTube</strong><small>Plateforme de publication</small></span>
+        </div>
+        <button class="button quiet logout" id="logout" type="button" hidden><i class="ph ph-sign-out" aria-hidden="true"></i> Se déconnecter</button>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumb"><i class="ph ph-squares-four" aria-hidden="true"></i><span>Espace de travail</span><i class="ph ph-caret-right" aria-hidden="true"></i><strong id="breadcrumb">Publication</strong></div>
+        <span class="mode" id="mode"></span>
+      </header>
+      <main class="main" id="main">
+        <p class="notice" id="notice" role="status" hidden></p>
+        <section id="publish" class="page" hidden>
+          <header class="page-heading">
+            <span class="heading-icon"><i class="ph ph-paper-plane-tilt" aria-hidden="true"></i></span>
+            <div><h1>Nouvelle publication</h1><p>Importez une vidéo une seule fois, puis publiez-la sur vos chaînes YouTube.</p></div>
+          </header>
+          <form class="composer" id="compose">
+            <div class="editor">
+              <section class="card content-card" aria-labelledby="video-heading">
+                <div class="card-heading">
+                  <span class="section-icon"><i class="ph ph-video-camera" aria-hidden="true"></i></span>
+                  <div><h2 id="video-heading">Vidéo et détails</h2><p>Ajoutez le fichier et les informations de votre vidéo.</p></div>
+                </div>
+                <div class="dropzone" id="dropzone">
+                  <input type="file" id="video" class="visually-hidden" accept="video/*,.mkv,.wmv,.m4v,.avi">
+                  <label for="video" class="upload-label" id="upload-label">
+                    <span class="upload-icon"><i class="ph ph-cloud-arrow-up" aria-hidden="true"></i></span>
+                    <strong>Glissez votre vidéo ici ou <span>parcourir les fichiers</span></strong>
+                    <small id="file-help">MP4, MOV, WebM et autres formats vidéo</small>
+                  </label>
+                  <div class="file-row" id="file-row" hidden>
+                    <span class="upload-icon"><i class="ph ph-file-video" aria-hidden="true"></i></span>
+                    <div><strong id="file-name"></strong><small id="file-size"></small></div>
+                    <button class="icon-button" id="remove-file" type="button" aria-label="Retirer la vidéo" title="Retirer la vidéo"><i class="ph ph-x" aria-hidden="true"></i></button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="title">Titre <span class="required">*</span></label>
+                  <input id="title" name="title" maxlength="100" placeholder="Ex. Dans les coulisses de mon dernier projet" required>
+                  <small class="counter" id="title-count">0 / 100</small>
+                </div>
+                <div class="field">
+                  <label for="description">Description <span class="optional">Facultatif</span></label>
+                  <textarea id="description" name="description" rows="3" maxlength="5000" placeholder="Présentez le contenu de votre vidéo…"></textarea>
+                </div>
+              </section>
+              <section class="card settings-card" aria-labelledby="settings-heading">
+                <div class="card-heading">
+                  <span class="section-icon"><i class="ph ph-sliders-horizontal" aria-hidden="true"></i></span>
+                  <div><h2 id="settings-heading">Paramètres YouTube</h2><p>Ces réglages s’appliquent à toutes les chaînes sélectionnées.</p></div>
+                </div>
+                <div class="settings-fields">
+                  <div class="field"><label for="privacy">Visibilité</label><select id="privacy" name="privacy"><option value="private">Privée</option><option value="unlisted">Non répertoriée</option><option value="public">Publique</option></select></div>
+                  <div class="field"><label for="audience">Destinée aux enfants <span class="required">*</span></label><select id="audience" name="audience" required><option value="" selected disabled>Choisir une réponse</option><option value="no">Non</option><option value="yes">Oui</option></select></div>
+                </div>
+              </section>
+            </div>
+            <div class="destinations">
+              <section class="card destination-card" aria-labelledby="destinations-heading">
+                <div class="card-heading">
+                  <span class="section-icon"><i class="ph ph-youtube-logo" aria-hidden="true"></i></span>
+                  <div><h2 id="destinations-heading">Chaînes de destination</h2><p>Choisissez où publier la vidéo.</p></div>
+                </div>
+                <fieldset><legend class="visually-hidden">Chaînes de destination</legend><div class="channel-options" id="channel-options"></div></fieldset>
+                <a href="#channels" class="manage-link"><i class="ph ph-plus-circle" aria-hidden="true"></i> Gérer les chaînes <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
+                <div class="publish-actions">
+                  <p id="selection-count"></p>
+                  <button type="submit" class="button primary publish-button" id="publish-button"><i class="ph ph-paper-plane-tilt" aria-hidden="true"></i><span>Publier la vidéo</span></button>
+                  <div id="progress-wrap" hidden><label for="progress" id="progress-label">Import de la vidéo</label><progress id="progress" value="0" max="100"></progress></div>
+                  <p id="publish-error" class="error" role="alert" hidden></p>
+                </div>
+              </section>
+              <div class="tip"><i class="ph ph-info" aria-hidden="true"></i><p id="tip-text"></p></div>
+            </div>
+          </form>
+        </section>
+        <section id="channels" class="page" hidden>
+          <header class="page-heading">
+            <span class="heading-icon"><i class="ph ph-youtube-logo" aria-hidden="true"></i></span>
+            <div><h1>Chaînes YouTube</h1><p>Associez les chaînes auxquelles vous souhaitez envoyer vos vidéos.</p></div>
+          </header>
+          <section class="card channels-card">
+            <div class="list-heading"><div><h2>Chaînes associées</h2><p id="channel-help"></p></div><button class="button primary" id="connect-channel" type="button"><i class="ph ph-plus" aria-hidden="true"></i> Associer une chaîne</button></div>
+            <div id="channel-list"></div>
+          </section>
+        </section>
+        <section id="history" class="page" hidden>
+          <header class="page-heading">
+            <span class="heading-icon"><i class="ph ph-clock-counter-clockwise" aria-hidden="true"></i></span>
+            <div><h1>Historique</h1><p>Suivez le résultat de chaque publication, chaîne par chaîne.</p></div>
+          </header>
+          <div class="history-list" id="history-list"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
