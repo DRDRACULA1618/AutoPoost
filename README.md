@@ -32,6 +32,8 @@ Chaque chaîne ciblée nécessite un appel de publication qui consomme une parti
 
 ## Héberger en HTTPS
 
+Pour une installation avec Docker Compose et des certificats HTTPS automatiques, suivez le [guide Oracle Cloud Always Free](DEPLOIEMENT.md).
+
 Le conteneur s’exécute sans privilèges et écoute sur le port 3000. Déployez une seule instance avec un volume persistant monté sur `/data`. Sur un serveur disposant d’un proxy HTTPS, voici les commandes Docker :
 
 ```sh

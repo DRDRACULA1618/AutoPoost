@@ -1,0 +1,42 @@
+services:
+  autopoost:
+    build: .
+    restart: unless-stopped
+    environment:
+      APP_URL: ${APP_URL:?Indiquez une URL HTTPS dans .env}
+      APP_PASSWORD: ${APP_PASSWORD:?Définissez un mot de passe dans .env}
+      APP_SECRET: ${APP_SECRET:-}
+      AUTOPOOST_MODE: ${AUTOPOOST_MODE:-demo}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      MAX_VIDEO_MB: ${MAX_VIDEO_MB:-2048}
+    volumes:
+      - autopoost_data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(response => { if (!response.ok) process.exitCode = 1 }, () => { process.exitCode = 1 })"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      autopoost:
+        condition: service_healthy
+    environment:
+      APP_URL: ${APP_URL:?Indiquez une URL HTTPS dans .env}
+      NO_PROXY: autopoost
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  autopoost_data:
+  caddy_data:
+  caddy_config:
