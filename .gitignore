@@ -4,3 +4,8 @@ node_modules/
 !.env.example
 data/
 coverage/
+
+deploy/oracle/.terraform/
+deploy/oracle/*.tfstate*
+deploy/oracle/*.tfvars
+deploy/oracle/*.tfvars.json

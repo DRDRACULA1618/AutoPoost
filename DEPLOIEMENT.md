@@ -8,9 +8,18 @@ Une instance Linux gratuite avec un volume persistant peut exécuter AutoPoost e
 2. Attribuez une adresse IP publique à l’instance. Autorisez les ports **TCP 80 et 443** dans le réseau Oracle et dans le pare-feu du serveur. Limitez l’accès SSH à votre adresse IP. Installez Docker Engine et le module Docker Compose pour Ubuntu. [Documentation Docker](https://docs.docker.com/engine/install/ubuntu/)
 3. Faites pointer un enregistrement DNS **A** vers l’adresse IP publique du serveur. Vous pouvez utiliser votre propre domaine ou un sous-domaine gratuit DuckDNS. Caddy demande le certificat HTTPS quand le DNS pointe vers l’instance et que ses ports sont joignables. [DuckDNS](https://www.duckdns.org/)
 
+## Créer la VM avec Oracle Resource Manager
+
+Le dossier [deploy/oracle](deploy/oracle) contient la configuration Terraform de la VM, du réseau et des règles d’accès. Elle prépare une instance Ubuntu 24.04 Arm avec 1 OCPU, 6 Go de RAM et un volume de démarrage de 50 Go. Cloud-init installe Git, Docker et Docker Compose.
+
+1. Compressez le **contenu** de `deploy/oracle` dans un ZIP, avec `main.tf` à la racine. Dans la console Oracle, ouvrez **Developer Services → Resource Manager → Stacks → Create stack**, puis importez le ZIP comme configuration Terraform.
+2. Choisissez votre région principale et renseignez les variables du compte. Fournissez votre **clé SSH publique** et votre adresse IPv4 au format `/32` pour l’accès SSH. Le port SSH est limité à cette adresse. Les ports web 80 et 443 sont publics.
+3. Exécutez **Plan**. Avant **Apply**, vérifiez dans votre compte que la forme et le volume entrent dans vos ressources Always Free disponibles. La capacité varie par région. Si un lancement échoue faute de capacité, sélectionnez un autre domaine de disponibilité de votre région principale.
+4. Après **Apply**, récupérez `adresse_ip_publique` dans les sorties. Faites pointer votre domaine vers cette adresse, puis suivez la section suivante pour lancer AutoPoost.
+
 ## Lancer la démo protégée
 
-Connectez-vous à l’instance et récupérez la branche GitHub.
+Connectez-vous à l’instance. Si vous avez utilisé Resource Manager, attendez la fin de l’installation avec `cloud-init status --wait`. Récupérez ensuite la branche GitHub.
 
 ```sh
 git clone --branch autopoost-web https://github.com/DRDRACULA1618/AutoPoost.git
